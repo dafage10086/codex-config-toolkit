@@ -1,19 +1,30 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-where python >nul 2>nul || (echo Python was not found in PATH. & exit /b 1)
-if /I "%~1"=="--self-test" (
-  python codex-instruct.py --help >nul
-  if errorlevel 1 exit /b 1
-  exit /b 0
+
+set "SCRIPT=%~dp0codex-instruct.py"
+
+if not exist "%SCRIPT%" (
+    echo [ERROR] Script not found:
+    echo "%SCRIPT%"
+    pause
+    exit /b 1
 )
-echo [Codex instruct deploy]
-echo This will run: python codex-instruct.py
+
+py -3 --version >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] Real Python 3 is not installed.
+    pause
+    exit /b 1
+)
+
+echo Using Python:
+py -3 -c "import sys; print(sys.executable)"
 echo.
-python codex-instruct.py
+
+py -3 "%SCRIPT%"
 set "CODE=%ERRORLEVEL%"
+
 echo.
 echo Finished with exit code %CODE%.
-echo Press any key to close this window.
-pause >nul
+pause
 exit /b %CODE%
